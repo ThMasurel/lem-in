@@ -35,6 +35,14 @@ func AfficherVisualisationSalles(donnees *analyseur.DonneesEntree) {
 		}
 	}
 
+	// Forcer l'affichage depuis X=0 et Y=0
+	if minX > 0 {
+		minX = 0
+	}
+	if minY > 0 {
+		minY = 0
+	}
+
 	// Créer une grille pour l'affichage
 	largeur := maxX - minX + 1
 	hauteur := maxY - minY + 1

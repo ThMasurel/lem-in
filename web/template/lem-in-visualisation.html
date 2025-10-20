@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lem-in - Visualisation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            background: rgba(255,255,255,0.15);
+            padding: 15px 25px;
+            border-radius: 6px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .left-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .canvas-container {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 600px;
+            background: white;
+        }
+
+        .legend-container {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .legend-container h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .controls {
+            width: 300px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .control-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            color: #333;
+        }
+
+        .btn-primary {
+            background: #2c3e50;
+            color: white;
+            border-color: #2c3e50;
+        }
+
+        .btn-primary:hover {
+            background: #34495e;
+            border-color: #34495e;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+
+        .slider-container {
+            margin-bottom: 15px;
+        }
+
+        .slider-container label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #2c3e50;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #2c3e50;
+            cursor: pointer;
+            border: none;
+        }
+
+        .speed-value {
+            text-align: center;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .chemins-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .chemin-item {
+            background: #fafafa;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border: 2px solid #667eea;
+        }
+
+        .chemin-path {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .tour-info {
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .tour-number {
+            font-size: 2em;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .legend {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐜 LEM-IN > Visualize 🐜</h1>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="nbFourmis">0</div>
+                    <div class="stat-label">Fourmis</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="nbTours">0</div>
+                    <div class="stat-label">Tours</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="nbChemins">0</div>
+                    <div class="stat-label">Chemins</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="left-section">
+                <div class="canvas-container">
+                    <canvas id="canvas"></canvas>
+                </div>
+
+                <div class="legend-container">
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #28a745;"></div>
+                            <span>Salle de départ</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #dc3545;"></div>
+                            <span>Salle d'arrivée</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #6c757d;"></div>
+                            <span>Salle normale</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #667eea;"></div>
+                            <span>Fourmi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-section">
+                    <h3>⏯️ Contrôles</h3>
+                    <button class="btn btn-primary" id="playBtn">▶️ Démarrer</button>
+                    <button class="btn btn-secondary" id="pauseBtn">⏸️ Pause</button>
+                    <button class="btn btn-secondary" id="resetBtn">🔄 Recommencer</button>
+                </div>
+
+                <div class="control-section">
+                    <h3>⚡ Vitesse</h3>
+                    <div class="slider-container">
+                        <input type="range" id="speedSlider" min="1" max="10" value="1">
+                        <div class="speed-value"><span id="speedValue">1</span>x</div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>📊 Tour actuel</h3>
+                    <div class="tour-info">
+                        <div class="tour-number"><span id="tourActuel">0</span> / <span id="tourTotal">0</span></div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🛤️ Chemins utilisés</h3>
+                    <div class="chemins-list" id="cheminsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données de la simulation
+        const donnees = {"nbFourmis":10,"salles":[{"nom":"start","x":1,"y":6,"type":"start"},{"nom":"0","x":4,"y":8,"type":"normal"},{"nom":"o","x":6,"y":8,"type":"normal"},{"nom":"n","x":6,"y":6,"type":"normal"},{"nom":"e","x":8,"y":4,"type":"normal"},{"nom":"t","x":1,"y":9,"type":"normal"},{"nom":"E","x":5,"y":9,"type":"normal"},{"nom":"a","x":8,"y":9,"type":"normal"},{"nom":"m","x":8,"y":6,"type":"normal"},{"nom":"h","x":4,"y":6,"type":"normal"},{"nom":"A","x":5,"y":2,"type":"normal"},{"nom":"c","x":8,"y":1,"type":"normal"},{"nom":"k","x":11,"y":2,"type":"normal"},{"nom":"end","x":11,"y":6,"type":"end"}],"liens":[{"salle1":"start","salle2":"t"},{"salle1":"n","salle2":"e"},{"salle1":"a","salle2":"m"},{"salle1":"A","salle2":"c"},{"salle1":"0","salle2":"o"},{"salle1":"E","salle2":"a"},{"salle1":"k","salle2":"end"},{"salle1":"start","salle2":"h"},{"salle1":"o","salle2":"n"},{"salle1":"m","salle2":"end"},{"salle1":"t","salle2":"E"},{"salle1":"start","salle2":"0"},{"salle1":"h","salle2":"A"},{"salle1":"e","salle2":"end"},{"salle1":"c","salle2":"k"},{"salle1":"n","salle2":"m"},{"salle1":"h","salle2":"n"}],"chemins":[["start","t","E","a","m","end"],["start","h","A","c","k","end"],["start","0","o","n","e","end"]],"distribution":[4,3,3],"mouvements":[[{"FourmiID":1,"Salle":"t"},{"FourmiID":5,"Salle":"h"},{"FourmiID":8,"Salle":"0"}],[{"FourmiID":1,"Salle":"E"},{"FourmiID":2,"Salle":"t"},{"FourmiID":5,"Salle":"A"},{"FourmiID":6,"Salle":"h"},{"FourmiID":8,"Salle":"o"},{"FourmiID":9,"Salle":"0"}],[{"FourmiID":1,"Salle":"a"},{"FourmiID":2,"Salle":"E"},{"FourmiID":3,"Salle":"t"},{"FourmiID":5,"Salle":"c"},{"FourmiID":6,"Salle":"A"},{"FourmiID":7,"Salle":"h"},{"FourmiID":8,"Salle":"n"},{"FourmiID":9,"Salle":"o"},{"FourmiID":10,"Salle":"0"}],[{"FourmiID":1,"Salle":"m"},{"FourmiID":2,"Salle":"a"},{"FourmiID":3,"Salle":"E"},{"FourmiID":4,"Salle":"t"},{"FourmiID":5,"Salle":"k"},{"FourmiID":6,"Salle":"c"},{"FourmiID":7,"Salle":"A"},{"FourmiID":8,"Salle":"e"},{"FourmiID":9,"Salle":"n"},{"FourmiID":10,"Salle":"o"}],[{"FourmiID":1,"Salle":"end"},{"FourmiID":2,"Salle":"m"},{"FourmiID":3,"Salle":"a"},{"FourmiID":4,"Salle":"E"},{"FourmiID":5,"Salle":"end"},{"FourmiID":6,"Salle":"k"},{"FourmiID":7,"Salle":"c"},{"FourmiID":8,"Salle":"end"},{"FourmiID":9,"Salle":"e"},{"FourmiID":10,"Salle":"n"}],[{"FourmiID":2,"Salle":"end"},{"FourmiID":3,"Salle":"m"},{"FourmiID":4,"Salle":"a"},{"FourmiID":6,"Salle":"end"},{"FourmiID":7,"Salle":"k"},{"FourmiID":9,"Salle":"end"},{"FourmiID":10,"Salle":"e"}],[{"FourmiID":3,"Salle":"end"},{"FourmiID":4,"Salle":"m"},{"FourmiID":7,"Salle":"end"},{"FourmiID":10,"Salle":"end"}],[{"FourmiID":4,"Salle":"end"}]]};
+
+        // Configuration du canvas
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Ajuster la résolution du canvas
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // État de l'animation
+        let tourActuel = 0;
+        let isPlaying = false;
+        let animationInterval = null;
+        let vitesse = 1;
+
+        // Positions des fourmis avec interpolation
+        const positionsFourmis = {};
+        const positionsFourmisInterpolees = {};
+        let progressionAnimation = 0;
+        const DUREE_ANIMATION = 1000; // ms pour un déplacement complet
+
+        // Couleurs pour les chemins
+        const couleursChemin = [
+            '#667eea', '#f093fb', '#4facfe', '#43e97b', '#fa709a',
+            '#fee140', '#30cfd0', '#a8edea', '#fbc2eb', '#fdcbf1'
+        ];
+
+        // Initialiser les stats
+        document.getElementById('nbFourmis').textContent = donnees.nbFourmis;
+        document.getElementById('nbTours').textContent = donnees.mouvements.length;
+        document.getElementById('nbChemins').textContent = donnees.chemins.length;
+        document.getElementById('tourTotal').textContent = donnees.mouvements.length;
+
+        // Afficher la liste des chemins
+        const cheminsList = document.getElementById('cheminsList');
+        donnees.chemins.forEach((chemin, index) => {
+            const div = document.createElement('div');
+            div.className = 'chemin-item';
+            div.style.borderColor = couleursChemin[index % couleursChemin.length];
+            div.innerHTML = `
+                <strong>Chemin ${index + 1}</strong> - ${donnees.distribution[index]} fourmis
+                <div class="chemin-path">${chemin.join(' → ')}</div>
+            `;
+            cheminsList.appendChild(div);
+        });
+
+        // Calculer les dimensions du graphe
+        function calculerDimensions() {
+            let minX = Infinity, maxX = -Infinity;
+            let minY = Infinity, maxY = -Infinity;
+
+            donnees.salles.forEach(salle => {
+                minX = Math.min(minX, salle.x);
+                maxX = Math.max(maxX, salle.x);
+                minY = Math.min(minY, salle.y);
+                maxY = Math.max(maxY, salle.y);
+            });
+
+            const padding = 50;
+            const width = canvas.width / window.devicePixelRatio - padding * 2;
+            const height = canvas.height / window.devicePixelRatio - padding * 2;
+
+            const scaleX = width / (maxX - minX || 1);
+            const scaleY = height / (maxY - minY || 1);
+            const scale = Math.min(scaleX, scaleY) * 0.8;
+
+            return { minX, minY, scale, padding, width, height };
+        }
+
+        // Convertir les coordonnées
+        function toCanvasCoords(x, y) {
+            const dim = calculerDimensions();
+            return {
+                x: (x - dim.minX) * dim.scale + dim.padding + (dim.width - (donnees.salles.reduce((max, s) => Math.max(max, s.x), 0) - dim.minX) * dim.scale) / 2,
+                y: (y - dim.minY) * dim.scale + dim.padding + (dim.height - (donnees.salles.reduce((max, s) => Math.max(max, s.y), 0) - dim.minY) * dim.scale) / 2
+            };
+        }
+
+        // Dessiner le graphe
+        function dessinerGraphe() {
+            const rect = canvas.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+
+            // Dessiner les liens
+            ctx.strokeStyle = '#ddd';
+            ctx.lineWidth = 2;
+            donnees.liens.forEach(lien => {
+                const salle1 = donnees.salles.find(s => s.nom === lien.salle1);
+                const salle2 = donnees.salles.find(s => s.nom === lien.salle2);
+                if (salle1 && salle2) {
+                    const pos1 = toCanvasCoords(salle1.x, salle1.y);
+                    const pos2 = toCanvasCoords(salle2.x, salle2.y);
+                    ctx.beginPath();
+                    ctx.moveTo(pos1.x, pos1.y);
+                    ctx.lineTo(pos2.x, pos2.y);
+                    ctx.stroke();
+                }
+            });
+
+            // Dessiner les chemins utilisés avec couleurs
+            donnees.chemins.forEach((chemin, cheminIndex) => {
+                ctx.strokeStyle = couleursChemin[cheminIndex % couleursChemin.length];
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.3;
+                for (let i = 0; i < chemin.length - 1; i++) {
+                    const salle1 = donnees.salles.find(s => s.nom === chemin[i]);
+                    const salle2 = donnees.salles.find(s => s.nom === chemin[i + 1]);
+                    if (salle1 && salle2) {
+                        const pos1 = toCanvasCoords(salle1.x, salle1.y);
+                        const pos2 = toCanvasCoords(salle2.x, salle2.y);
+                        ctx.beginPath();
+                        ctx.moveTo(pos1.x, pos1.y);
+                        ctx.lineTo(pos2.x, pos2.y);
+                        ctx.stroke();
+                    }
+                }
+                ctx.globalAlpha = 1;
+            });
+
+            // Dessiner les salles
+            donnees.salles.forEach(salle => {
+                const pos = toCanvasCoords(salle.x, salle.y);
+
+                // Couleur selon le type
+                if (salle.type === 'start') {
+                    ctx.fillStyle = '#28a745';
+                } else if (salle.type === 'end') {
+                    ctx.fillStyle = '#dc3545';
+                } else {
+                    ctx.fillStyle = '#6c757d';
+                }
+
+                // Dessiner le cercle
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bordure blanche
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Nom de la salle
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(salle.nom, pos.x, pos.y);
+            });
+        }
+
+        // Interpoler entre deux positions
+        function interpolerPosition(pos1, pos2, progression) {
+            return {
+                x: pos1.x + (pos2.x - pos1.x) * progression,
+                y: pos1.y + (pos2.y - pos1.y) * progression
+            };
+        }
+
+        // Dessiner les fourmis avec animation fluide
+        function dessinerFourmis() {
+            Object.entries(positionsFourmis).forEach(([fourmiId, infoPosition]) => {
+                // Récupérer la position interpolée ou calculer la position actuelle
+                let pos;
+                if (positionsFourmisInterpolees[fourmiId]) {
+                    pos = positionsFourmisInterpolees[fourmiId];
+                } else {
+                    const salle = donnees.salles.find(s => s.nom === infoPosition.actuelle);
+                    if (!salle) return;
+                    pos = toCanvasCoords(salle.x, salle.y);
+                }
+
+                // Trouver le chemin de cette fourmi pour la couleur
+                let couleur = '#667eea';
+                let offset = 0;
+                let fourmiIndex = 0;
+
+                for (let i = 0; i < donnees.chemins.length; i++) {
+                    const nbFourmis = donnees.distribution[i];
+                    if (parseInt(fourmiId) <= offset + nbFourmis) {
+                        couleur = couleursChemin[i % couleursChemin.length];
+                        fourmiIndex = parseInt(fourmiId) - offset - 1;
+                        break;
+                    }
+                    offset += nbFourmis;
+                }
+
+                // Calculer la position avec offset pour éviter superposition (réduit pendant le mouvement)
+                const offsetMultiplier = positionsFourmisInterpolees[fourmiId] ? 0.3 : 1;
+                const angleOffset = (fourmiIndex % 8) * (Math.PI * 2 / 8);
+                const radiusOffset = Math.floor(fourmiIndex / 8) * 12;
+                const offsetX = Math.cos(angleOffset) * (25 + radiusOffset) * offsetMultiplier;
+                const offsetY = Math.sin(angleOffset) * (25 + radiusOffset) * offsetMultiplier;
+
+                // Dessiner la fourmi
+                ctx.fillStyle = couleur;
+                ctx.beginPath();
+                ctx.arc(pos.x + offsetX, pos.y + offsetY, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bordure
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Numéro de la fourmi
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 9px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(fourmiId, pos.x + offsetX, pos.y + offsetY);
+            });
+        }
+
+        // Initialiser les positions des fourmis
+        function initialiserFourmis() {
+            const salleStart = donnees.salles.find(s => s.type === 'start').nom;
+            for (let i = 1; i <= donnees.nbFourmis; i++) {
+                positionsFourmis[i] = {
+                    precedente: salleStart,
+                    actuelle: salleStart,
+                    suivante: null
+                };
+            }
+        }
+
+        // Préparer le prochain tour (définir les destinations)
+        function preparerProchainTour() {
+            if (tourActuel < donnees.mouvements.length) {
+                const mouvements = donnees.mouvements[tourActuel];
+                mouvements.forEach(mouvement => {
+                    if (positionsFourmis[mouvement.FourmiID]) {
+                        positionsFourmis[mouvement.FourmiID].suivante = mouvement.Salle;
+                    }
+                });
+                return true;
+            }
+            return false;
+        }
+
+        // Mettre à jour les positions interpolées
+        function updateAnimationFrame(timestamp) {
+            if (!isPlaying) return;
+
+            if (!window.lastFrameTime) window.lastFrameTime = timestamp;
+            const deltaTime = timestamp - window.lastFrameTime;
+            window.lastFrameTime = timestamp;
+
+            progressionAnimation += (deltaTime * vitesse) / DUREE_ANIMATION;
+
+            if (progressionAnimation >= 1) {
+                // Fin de l'animation, valider les positions
+                Object.keys(positionsFourmis).forEach(fourmiId => {
+                    const info = positionsFourmis[fourmiId];
+                    if (info.suivante) {
+                        info.precedente = info.actuelle;
+                        info.actuelle = info.suivante;
+                        info.suivante = null;
+                    }
+                });
+
+                progressionAnimation = 0;
+                tourActuel++;
+                document.getElementById('tourActuel').textContent = tourActuel;
+
+                // Nettoyer les positions interpolées
+                Object.keys(positionsFourmisInterpolees).forEach(key => {
+                    delete positionsFourmisInterpolees[key];
+                });
+
+                if (tourActuel >= donnees.mouvements.length) {
+                    pause();
+                    dessinerGraphe();
+                    dessinerFourmis();
+                    return;
+                }
+
+                // Préparer le tour suivant
+                preparerProchainTour();
+            } else {
+                // Interpoler les positions
+                Object.keys(positionsFourmis).forEach(fourmiId => {
+                    const info = positionsFourmis[fourmiId];
+                    if (info.suivante) {
+                        const salleActuelle = donnees.salles.find(s => s.nom === info.actuelle);
+                        const salleSuivante = donnees.salles.find(s => s.nom === info.suivante);
+
+                        if (salleActuelle && salleSuivante) {
+                            const pos1 = toCanvasCoords(salleActuelle.x, salleActuelle.y);
+                            const pos2 = toCanvasCoords(salleSuivante.x, salleSuivante.y);
+
+                            // Fonction d'easing pour un mouvement plus fluide
+                            const easeProgress = easeInOutQuad(progressionAnimation);
+                            positionsFourmisInterpolees[fourmiId] = interpolerPosition(pos1, pos2, easeProgress);
+                        }
+                    }
+                });
+            }
+
+            dessinerGraphe();
+            dessinerFourmis();
+            requestAnimationFrame(updateAnimationFrame);
+        }
+
+        // Fonction d'easing
+        function easeInOutQuad(t) {
+            return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        }
+
+        // Contrôles
+        function play() {
+            if (!isPlaying) {
+                isPlaying = true;
+                window.lastFrameTime = null;
+
+                // Préparer le premier tour si nécessaire
+                if (tourActuel === 0 || !Object.values(positionsFourmis).some(info => info.suivante !== null)) {
+                    preparerProchainTour();
+                }
+
+                requestAnimationFrame(updateAnimationFrame);
+            }
+        }
+
+        function pause() {
+            isPlaying = false;
+            window.lastFrameTime = null;
+        }
+
+        function reset() {
+            pause();
+            tourActuel = 0;
+            progressionAnimation = 0;
+            document.getElementById('tourActuel').textContent = 0;
+
+            // Nettoyer les positions interpolées
+            Object.keys(positionsFourmisInterpolees).forEach(key => {
+                delete positionsFourmisInterpolees[key];
+            });
+
+            initialiserFourmis();
+            dessinerGraphe();
+            dessinerFourmis();
+        }
+
+        // Event listeners
+        document.getElementById('playBtn').addEventListener('click', play);
+        document.getElementById('pauseBtn').addEventListener('click', pause);
+        document.getElementById('resetBtn').addEventListener('click', reset);
+
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+            vitesse = parseInt(e.target.value);
+            document.getElementById('speedValue').textContent = vitesse;
+        });
+
+        // Initialisation
+        initialiserFourmis();
+        dessinerGraphe();
+        dessinerFourmis();
+
+    </script>
+</body>
+</html>
